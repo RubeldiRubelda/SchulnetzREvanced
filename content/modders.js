@@ -198,7 +198,7 @@ const Modders = {
                 }
 
                 // Erkenne Zahlen von 1.0 bis 6.0
-                if (/^[1-6](\.[0-9]+)?$/.test(text)) {
+                if (/^[1-6](\.[0-9]+)?\s*[*★]?$/.test(text)) {
                     if (!elements.includes(td)) elements.push(td);
                 }
             });
