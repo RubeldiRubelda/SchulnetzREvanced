@@ -7,6 +7,7 @@ const Modders = {
     translations: [],
     observer: null,
     hideGradesActive: false,
+    gradeGuessMode: false,
     warningColorMode: 'standard',
     currentSchoolId: null,
     currentCantonId: null,
@@ -245,13 +246,81 @@ const Modders = {
         const reveal = (e) => {
             e.preventDefault();
             e.stopPropagation();
-            el.classList.remove('revanced-grade-hidden');
-            el.classList.add('revanced-grade-visible');
-            el.title = '';
-            el.removeEventListener('click', reveal);
+            const show = () => {
+                el.classList.remove('revanced-grade-hidden');
+                el.classList.add('revanced-grade-visible');
+                el.title = '';
+                el.removeEventListener('click', reveal);
+            };
+            if (this.gradeGuessMode && /^[1-6](\.[0-9]+)?\s*[*★]?$/.test(el.innerText.trim().replace(',', '.'))) {
+                this.openGradeGuess(el.innerText.trim(), show);
+            } else {
+                show();
+            }
         };
 
         el.addEventListener('click', reveal);
+    },
+
+    /**
+     * Optional grade guessing dialog. No random outcome: the grade is read from Schulnetz.
+     */
+    openGradeGuess: function(actual, reveal) {
+        if (document.querySelector('.revanced-guess-host')) return;
+        const previousFocus = document.activeElement;
+        const host = document.createElement('div');
+        host.className = 'revanced-guess-host';
+        const shadow = host.attachShadow({mode: 'open'});
+        shadow.innerHTML = `<style>
+            :host { position:fixed; inset:0; z-index:2147483647; font-family:system-ui,sans-serif; color:#faf5ff; }
+            dialog { color:inherit; background:#171026; border:1px solid #bda3ff; border-radius:28px; padding:32px; width:min(420px,calc(100vw - 80px)); max-height:85vh; overflow:auto; text-align:center; box-shadow:0 0 70px #8c55ff66; }
+            dialog::backdrop { background:#080512bf; backdrop-filter:blur(8px); }
+            .panel { position:relative; isolation:isolate; }
+            .panel::before { content:''; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse at 50% 30%,#9d64ff44,transparent 70%); pointer-events:none; }
+            .eyebrow { color:#cdb7ff; letter-spacing:.23em; font-size:11px; font-weight:800; }
+            h2 { font-size:30px; margin:12px 0; background:linear-gradient(110deg,#e0c6ff,#fff1b5,#e0c6ff); color:transparent; background-clip:text; }
+            .grade { font-size:64px; font-weight:850; margin:22px auto; padding:20px; border:1px solid #aa88ff; border-radius:20px; background:#100b20; color:#ffe4a0; font-variant-numeric:tabular-nums; text-shadow:0 0 25px #e7b96877; }
+            .shine { animation:reveal .65s ease-out both; }
+            @keyframes reveal { from { opacity:.1; transform:translateY(12px) scale(.96); } to { opacity:1; transform:none; } }
+            label { display:block; margin:12px 0; }
+            input { width:85px; padding:10px; border:1px solid #bda3ff; border-radius:10px; font:inherit; color:inherit; background:#100b20; text-align:center; }
+            button { border:0; border-radius:12px; padding:12px 18px; font:inherit; font-weight:700; cursor:pointer; }
+            .primary { background:linear-gradient(110deg,#c8aaff,#ffe4a0); color:#211433; width:100%; margin:10px 0; }
+            .close { background:transparent; color:#cdb7ff; }
+            .result { min-height:1.5em; color:#e5d9fa; }
+            @media(prefers-reduced-motion:reduce) { * { animation:none!important; } }
+        </style><dialog aria-labelledby="guess-title"><div class="panel">
+            <div class="eyebrow">✦ SCHULNETZ REVANCED ✦</div>
+            <h2 id="guess-title">THE GRADE REVEAL</h2>
+            <div class="grade" aria-live="polite">?.?</div>
+            <form><label>Deine Schätzung<br><input type="number" min="1" max="6" step="0.01" value="5.0" required></label>
+            <button class="primary" type="submit">✦ Note enthüllen</button></form>
+            <p class="result" aria-live="polite"></p>
+            <button class="close" type="button">Schliessen</button>
+        </div></dialog>`;
+        const dialog = shadow.querySelector('dialog');
+        const form = shadow.querySelector('form');
+        const input = shadow.querySelector('input');
+        const grade = shadow.querySelector('.grade');
+        const result = shadow.querySelector('.result');
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!form.reportValidity()) return;
+            const guess = Number(input.value);
+            const real = parseFloat(actual.replace(',', '.'));
+            grade.textContent = actual;
+            grade.classList.add('shine');
+            result.textContent = 'Deine Schätzung: ' + guess + ' · Abweichung: ' + Math.abs(guess - real).toFixed(2);
+            form.hidden = true;
+            reveal();
+        });
+        shadow.querySelector('.close').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => {
+            host.remove();
+            previousFocus?.focus();
+        }, {once:true});
+        document.body.append(host);
+        dialog.showModal();
     },
 
     /**
@@ -383,13 +452,14 @@ const Modders = {
         this.currentSchoolId = schoolId;
         this.currentCantonId = cantonId;
 
-        chrome.storage.local.get(['revancedEnabled', 'theme', 'languageMode', 'hideGrades', 'accentColor', 'warningColorMode'], (result) => {
+        chrome.storage.local.get(['revancedEnabled', 'theme', 'languageMode', 'hideGrades', 'gradeGuessMode', 'accentColor', 'warningColorMode'], (result) => {
             if (result.revancedEnabled === false) return;
 
             this.applyDarkMode(result.theme || 'devicestandard');
             this.applyAccentColor(result.accentColor || '#bb86fc');
             this.faviconChange();
-            this.hideGradesActive = result.hideGrades || false;
+            this.gradeGuessMode = result.gradeGuessMode === true;
+            this.hideGradesActive = result.hideGrades || this.gradeGuessMode;
             this.warningColorMode = result.warningColorMode || 'standard';
 
             // Übersetzungen laden
