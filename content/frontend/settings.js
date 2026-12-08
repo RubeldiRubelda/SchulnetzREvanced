@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    chrome.storage.local.get(['theme', 'languageMode', 'schoolId', 'hideGrades', 'accentColor', 'warningColorMode', 'cantonId'], function(result) {
+    chrome.storage.local.get(['theme', 'languageMode', 'schoolId', 'hideGrades', 'gradeGuessMode', 'accentColor', 'warningColorMode', 'cantonId'], function(result) {
         if (themeSelect) themeSelect.value = result.theme || 'devicestandard';
         if (langSelect) langSelect.value = result.languageMode || 'du';
         
@@ -84,6 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
         updateSchools(savedCanton, result.schoolId || 'bbzw');
         
         if (hideGradesCheckbox) hideGradesCheckbox.checked = result.hideGrades || false;
+        document.getElementById('gradeGuessMode').checked = result.gradeGuessMode === true;
         if (accentColorInput) {
             const color = result.accentColor || '#bb86fc';
             accentColorInput.value = color;
@@ -175,6 +176,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 cantonId: cantonId,
                 schoolId: schoolId,
                 hideGrades: hideGrades,
+                gradeGuessMode: document.getElementById('gradeGuessMode').checked,
                 accentColor: accentColor,
                 warningColorMode: warningColorMode
             }, function() {
