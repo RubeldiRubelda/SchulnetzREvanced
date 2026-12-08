@@ -265,80 +265,645 @@ const Modders = {
     /**
      * Optional grade guessing dialog. No random outcome: the grade is read from Schulnetz.
      */
-    openGradeGuess: function(actual, reveal) {
-        if (document.querySelector('.revanced-guess-host')) return;
-        const previousFocus = document.activeElement;
-        const host = document.createElement('div');
-        host.className = 'revanced-guess-host';
-        const shadow = host.attachShadow({mode: 'open'});
-        shadow.innerHTML = `<style>
-            :host { position:fixed; inset:0; z-index:2147483647; font:16px/1.5 system-ui,sans-serif; color:#f5f7ff; }
-            *, *::before, *::after { box-sizing:border-box; }
-            dialog { box-sizing:border-box; width:min(540px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:12px; border:1px solid #728597; border-radius:28px; background:#202933; color:inherit; overflow:auto; box-shadow:0 24px 100px #0009; }
-            dialog::backdrop { background:#070b14c9; backdrop-filter:blur(7px); }
-            .cabinet { padding:clamp(16px,4vw,32px); border:3px solid #bfa36a; border-radius:19px; background:linear-gradient(145deg,#374454,#151e28 65%); box-shadow:inset 0 0 0 5px #111922,inset 0 0 24px #0008; }
-            .lights { height:5px; border-radius:10px; background:linear-gradient(90deg,#55e3db,#c5f5ed,#55e3db); box-shadow:0 0 16px #55e3db88; }
-            header { margin:16px 0 24px; padding:12px; border:1px solid #637b87; border-radius:10px; background:#0e2028; text-align:center; }
-            .brand { font-size:11px; line-height:1.5; letter-spacing:.21em; color:#8ce6df; font-weight:800; }
-            h2 { margin:6px 0 0; font-size:clamp(20px,5vw,30px); line-height:1.25; letter-spacing:.045em; color:#ffdf9e; }
-            .display { border:2px solid #647580; border-radius:12px; background:#080f14; padding:14px; text-align:center; box-shadow:inset 0 4px 16px #000; }
-            .status { color:#8ce6df; font:700 11px/1.5 system-ui; letter-spacing:.16em; }
-            .grade { display:grid; place-items:center; min-height:120px; padding:12px 4px; font:800 clamp(36px,9vw,76px)/1.2 ui-monospace,monospace; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; color:#f6e6bd; text-shadow:0 0 18px #f6e6bd33; perspective:500px; }
-            .grade.flip { animation:flip-in .55s cubic-bezier(.2,.8,.2,1) both; }
-            @keyframes flip-in { from { transform:rotateX(-85deg); opacity:.2; } to { transform:rotateX(0); opacity:1; } }
-            form { margin:24px 0 0; }
-            label { display:block; text-align:center; font-weight:650; }
-            input { display:block; margin:8px auto 18px; width:120px; padding:10px; background:#101923; border:1px solid #8497a7; border-radius:8px; color:inherit; font:700 23px/1.4 ui-monospace,monospace; text-align:center; }
-            button { font:700 15px/1.5 system-ui; cursor:pointer; border-radius:9px; padding:12px; }
-            button:focus-visible,input:focus-visible { outline:3px solid #90eee2; outline-offset:3px; }
-            .primary { width:100%; color:#10272a; background:linear-gradient(#b2f5eb,#62c9bc); border:1px solid #a8e6dd; box-shadow:0 4px 0 #287b76; }
-            .primary:active { transform:translateY(3px); box-shadow:0 1px 0 #287b76; }
-            .result { margin:18px 0; display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center; }
-            .result[hidden], form[hidden] { display:none; }
-            .result div { background:#101923; border:1px solid #526373; border-radius:9px; padding:12px 6px; }
-            .result small { display:block; color:#b7c7d3; font-size:12px; }
-            .result strong { font-size:24px; line-height:1.5; }
-            .close { display:block; margin:18px auto 0; border:1px solid #697c89; color:#e0e8ed; background:#202b36; min-width:130px; }
-            .vents { margin:22px auto 0; width:55%; height:12px; border-radius:4px; background:repeating-linear-gradient(90deg,#0d151e 0 5px,transparent 5px 10px); }
-            @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
-        </style><dialog aria-labelledby="guess-title"><main class="cabinet">
-            <div class="lights" aria-hidden="true"></div>
-            <header><div class="brand">SCHULNETZ · REVANCED</div><h2 id="guess-title">GRADE TERMINAL</h2></header>
-            <section class="display"><div class="status">NOTENANZEIGE</div><div class="grade" aria-live="polite">—.—</div></section>
-            <form><label>Deine Schätzung<input type="number" min="1" max="6" step="0.01" value="5.0" required></label>
-                <button class="primary" type="submit">Note anzeigen</button></form>
-            <section class="result" hidden aria-live="polite"><div><small>Schätzung</small><strong class="guess-value"></strong></div><div><small>Abweichung</small><strong class="difference"></strong></div></section>
-            <button class="close" type="button">Schliessen</button>
-            <div class="vents" aria-hidden="true"></div>
-        </main></dialog>`;
-        const dialog = shadow.querySelector('dialog');
-        const form = shadow.querySelector('form');
-        const input = shadow.querySelector('input');
-        const grade = shadow.querySelector('.grade');
-        const result = shadow.querySelector('.result');
-        const close = shadow.querySelector('.close');
-        form.addEventListener('submit', event => {
-            event.preventDefault();
-            if (form.hidden || !form.reportValidity()) return;
-            const guess = Number(input.value);
-            const real = parseFloat(actual.replace(',', '.'));
-            grade.textContent = actual;
-            grade.classList.add('flip');
-            shadow.querySelector('.guess-value').textContent = guess.toFixed(2);
-            shadow.querySelector('.difference').textContent = Math.abs(guess - real).toFixed(2);
-            form.hidden = true;
-            result.hidden = false;
-            reveal();
-            close.focus();
+openGradeGuess: function(actual, reveal) {
+    if (document.querySelector('.revanced-guess-host')) return;
+
+    const previousFocus = document.activeElement;
+    const host = document.createElement('div');
+    host.className = 'revanced-guess-host';
+    const shadow = host.attachShadow({ mode: 'open' });
+
+    shadow.innerHTML = `
+        <style>
+            :host {
+                position: fixed;
+                inset: 0;
+                z-index: 2147483647;
+                font-family: system-ui, sans-serif;
+                color: #fff7e8;
+            }
+
+            *, *::before, *::after {
+                box-sizing: border-box;
+            }
+
+            dialog {
+                width: min(760px, calc(100vw - 20px));
+                max-height: calc(100dvh - 20px);
+                padding: 0;
+                border: none;
+                background: transparent;
+                overflow: auto;
+            }
+
+            dialog::backdrop {
+                background: rgba(3, 6, 16, 0.82);
+                backdrop-filter: blur(8px);
+            }
+
+            .machine {
+                position: relative;
+                margin: 10px auto;
+                padding: 28px 28px 24px;
+                border-radius: 28px;
+                background:
+                    linear-gradient(180deg, #4c4f57 0%, #2c3138 24%, #1c2026 100%);
+                border: 3px solid #8a8f98;
+                box-shadow:
+                    inset 0 0 0 4px #11151b,
+                    inset 0 0 25px rgba(255,255,255,0.06),
+                    0 25px 80px rgba(0,0,0,0.55);
+            }
+
+            .top-cap {
+                width: 180px;
+                height: 46px;
+                margin: 0 auto -8px;
+                border-radius: 999px 999px 0 0;
+                background: linear-gradient(180deg, #f6d761, #b37a12);
+                border: 3px solid #8a5e0c;
+                border-bottom: none;
+                box-shadow: 0 6px 18px rgba(255, 197, 59, 0.25);
+            }
+
+            .marquee {
+                margin: 0 auto 18px;
+                padding: 12px 18px 14px;
+                border-radius: 18px;
+                background: linear-gradient(180deg, #ffcf47, #d98a14);
+                border: 4px solid #8c4300;
+                box-shadow:
+                    inset 0 0 0 3px rgba(255,255,255,0.18),
+                    0 10px 24px rgba(0,0,0,0.35);
+                text-align: center;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .marquee::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(circle at 10% 50%, rgba(255,255,255,0.45), transparent 12%),
+                    radial-gradient(circle at 90% 50%, rgba(255,255,255,0.35), transparent 12%);
+                pointer-events: none;
+            }
+
+            .marquee-small {
+                font-size: 13px;
+                letter-spacing: 0.22em;
+                font-weight: 900;
+                color: #5b1200;
+                text-transform: uppercase;
+            }
+
+            .marquee-title {
+                font-size: clamp(28px, 5vw, 48px);
+                line-height: 1.05;
+                font-weight: 1000;
+                letter-spacing: 0.05em;
+                color: #fff0cc;
+                text-shadow:
+                    0 2px 0 #7a1b00,
+                    0 0 12px rgba(255, 231, 168, 0.45);
+                text-transform: uppercase;
+                margin-top: 4px;
+            }
+
+            .screen-frame {
+                position: relative;
+                background: #0d1014;
+                border: 4px solid #626970;
+                border-radius: 16px;
+                padding: 18px 18px 20px;
+                box-shadow:
+                    inset 0 0 0 2px #05070a,
+                    inset 0 18px 30px rgba(255,255,255,0.02),
+                    0 10px 24px rgba(0,0,0,0.35);
+            }
+
+            .screen-label {
+                text-align: center;
+                color: #9feeff;
+                font-weight: 800;
+                letter-spacing: 0.2em;
+                font-size: 12px;
+                text-transform: uppercase;
+                margin-bottom: 14px;
+            }
+
+            .reels-wrap {
+                position: relative;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+                align-items: stretch;
+            }
+
+            .reel-window {
+                position: relative;
+                height: 240px;
+                overflow: hidden;
+                border-radius: 12px;
+                background:
+                    linear-gradient(180deg, #f9f9f9, #d9d9d9 30%, #f3f3f3 60%, #d0d0d0 100%);
+                border: 3px solid #444;
+                box-shadow:
+                    inset 0 0 14px rgba(0,0,0,0.20),
+                    0 2px 8px rgba(0,0,0,0.22);
+            }
+
+            .reel {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                will-change: transform;
+            }
+
+            .reel-item {
+                height: 80px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 34px;
+                font-weight: 1000;
+                color: #c62828;
+                text-shadow: 0 1px 0 #fff;
+                border-bottom: 1px solid rgba(0,0,0,0.08);
+                user-select: none;
+            }
+
+            .reel-item.star {
+                color: #8e24aa;
+            }
+
+            .center-line {
+                pointer-events: none;
+                position: absolute;
+                left: 8px;
+                right: 8px;
+                top: 80px;
+                height: 80px;
+                border-top: 3px solid #e53935;
+                border-bottom: 3px solid #e53935;
+                box-shadow: 0 0 12px rgba(229,57,53,0.35);
+                border-radius: 6px;
+            }
+
+            .controls {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 18px;
+                align-items: end;
+                margin-top: 20px;
+            }
+
+            .guess-box {
+                background: linear-gradient(180deg, #1a1f27, #10151b);
+                border: 2px solid #616872;
+                border-radius: 14px;
+                padding: 16px;
+                box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+            }
+
+            .guess-box label {
+                display: block;
+                font-weight: 800;
+                font-size: 15px;
+                margin-bottom: 8px;
+                color: #f6efe0;
+            }
+
+            .guess-box input {
+                width: 120px;
+                padding: 12px 10px;
+                border-radius: 10px;
+                border: 2px solid #7d8690;
+                background: #090c10;
+                color: #fff6df;
+                font-size: 26px;
+                font-weight: 900;
+                text-align: center;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .lever-area {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                min-width: 120px;
+            }
+
+            .lever-label {
+                font-size: 12px;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: #ffdf87;
+                font-weight: 900;
+                text-align: center;
+            }
+
+            .lever {
+                width: 22px;
+                height: 132px;
+                position: relative;
+                cursor: pointer;
+                border: none;
+                background: transparent;
+                padding: 0;
+            }
+
+            .lever-stick {
+                position: absolute;
+                left: 9px;
+                top: 18px;
+                width: 5px;
+                height: 92px;
+                border-radius: 999px;
+                background: linear-gradient(180deg, #d7d7d7, #7f7f7f);
+                transform-origin: top center;
+                transition: transform 0.28s ease;
+                box-shadow: 0 0 4px rgba(255,255,255,0.28);
+            }
+
+            .lever-ball {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: radial-gradient(circle at 30% 30%, #ff8b8b, #d10000 65%, #7d0000 100%);
+                box-shadow: 0 0 12px rgba(255,0,0,0.35);
+            }
+
+            .lever-base {
+                position: absolute;
+                bottom: 0;
+                left: 2px;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: linear-gradient(180deg, #999, #4d4d4d);
+            }
+
+            .lever.pulled .lever-stick {
+                transform: rotate(24deg);
+            }
+
+            .action-row {
+                margin-top: 18px;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 14px;
+                align-items: center;
+            }
+
+            .spin-btn {
+                border: 0;
+                border-radius: 14px;
+                padding: 14px 18px;
+                font-size: 18px;
+                font-weight: 1000;
+                cursor: pointer;
+                color: #3d1200;
+                background: linear-gradient(180deg, #ffd76a, #ffb21f);
+                box-shadow:
+                    inset 0 1px 0 rgba(255,255,255,0.4),
+                    0 6px 0 #a45b00;
+            }
+
+            .spin-btn:active {
+                transform: translateY(4px);
+                box-shadow: 0 2px 0 #a45b00;
+            }
+
+            .spin-btn[disabled] {
+                opacity: 0.55;
+                cursor: not-allowed;
+            }
+
+            .close-btn {
+                border: 2px solid #6e7680;
+                border-radius: 14px;
+                padding: 13px 18px;
+                background: linear-gradient(180deg, #303742, #1b2128);
+                color: #f0f3f7;
+                font-size: 16px;
+                font-weight: 800;
+                cursor: pointer;
+            }
+
+            .result-board {
+                margin-top: 18px;
+                padding: 14px;
+                border-radius: 14px;
+                background: linear-gradient(180deg, #10151a, #070a0f);
+                border: 2px solid #4f5862;
+                display: none;
+            }
+
+            .result-board.show {
+                display: block;
+            }
+
+            .result-top {
+                text-align: center;
+                font-size: 22px;
+                font-weight: 1000;
+                margin-bottom: 12px;
+                color: #ffe08c;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .result-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .result-card {
+                background: #141a21;
+                border: 1px solid #4f5760;
+                border-radius: 12px;
+                padding: 12px 10px;
+                text-align: center;
+            }
+
+            .result-card small {
+                display: block;
+                color: #b7c1cc;
+                margin-bottom: 6px;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+            }
+
+            .result-card strong {
+                display: block;
+                font-size: 24px;
+                font-weight: 1000;
+                color: #fff4cf;
+            }
+
+            .jackpot {
+                color: #7dffb1 !important;
+                text-shadow: 0 0 12px rgba(125,255,177,0.25);
+            }
+
+            .footer-label {
+                margin-top: 16px;
+                text-align: center;
+                color: #b7bec9;
+                font-size: 12px;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+            }
+
+            @media (max-width: 640px) {
+                .controls {
+                    grid-template-columns: 1fr;
+                }
+
+                .lever-area {
+                    flex-direction: row;
+                    justify-content: center;
+                    min-width: 0;
+                }
+
+                .reel-window {
+                    height: 210px;
+                }
+
+                .reel-item {
+                    height: 70px;
+                    font-size: 28px;
+                }
+
+                .center-line {
+                    top: 70px;
+                    height: 70px;
+                }
+
+                .result-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .lever-stick {
+                    transition: none !important;
+                }
+            }
+        </style>
+
+        <dialog aria-labelledby="slot-title">
+            <div class="top-cap" aria-hidden="true"></div>
+            <div class="machine">
+                <section class="marquee">
+                    <div class="marquee-small">Schulnetz ReVanced</div>
+                    <div class="marquee-title" id="slot-title">Grade Slots</div>
+                </section>
+
+                <section class="screen-frame">
+                    <div class="screen-label">Zieh den Hebel für die Wahrheit</div>
+
+                    <div class="reels-wrap">
+                        <div class="reel-window"><div class="reel" data-reel="0"></div></div>
+                        <div class="reel-window"><div class="reel" data-reel="1"></div></div>
+                        <div class="reel-window"><div class="reel" data-reel="2"></div></div>
+                        <div class="center-line" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="controls">
+                        <div class="guess-box">
+                            <label for="gradeGuessInput">Deine Schätzung</label>
+                            <input id="gradeGuessInput" type="number" min="1" max="6" step="0.01" value="5.0" required />
+                        </div>
+
+                        <div class="lever-area">
+                            <div class="lever-label">Hebel</div>
+                            <button class="lever" type="button" aria-label="Hebel ziehen">
+                                <span class="lever-ball"></span>
+                                <span class="lever-stick"></span>
+                                <span class="lever-base"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="spin-btn" type="button">Hebel ziehen</button>
+                        <button class="close-btn" type="button">Schliessen</button>
+                    </div>
+
+                    <div class="result-board" aria-live="polite">
+                        <div class="result-top">Resultat</div>
+                        <div class="result-grid">
+                            <div class="result-card">
+                                <small>Schätzung</small>
+                                <strong class="guess-out">-</strong>
+                            </div>
+                            <div class="result-card">
+                                <small>Echte Note</small>
+                                <strong class="actual-out">-</strong>
+                            </div>
+                            <div class="result-card">
+                                <small>Abweichung</small>
+                                <strong class="delta-out">-</strong>
+                            </div>
+                        </div>
+                        <div class="footer-label outcome-label">Viel Glück</div>
+                    </div>
+                </section>
+            </div>
+        </dialog>
+    `;
+
+    const dialog = shadow.querySelector('dialog');
+    const lever = shadow.querySelector('.lever');
+    const spinBtn = shadow.querySelector('.spin-btn');
+    const closeBtn = shadow.querySelector('.close-btn');
+    const resultBoard = shadow.querySelector('.result-board');
+    const outcomeLabel = shadow.querySelector('.outcome-label');
+    const guessInput = shadow.querySelector('#gradeGuessInput');
+    const reels = Array.from(shadow.querySelectorAll('.reel'));
+
+    const ITEM_HEIGHT = window.innerWidth <= 640 ? 70 : 80;
+
+    const normalize = (value) => value.trim().replace(',', '.');
+    const actualText = actual.trim();
+    const normalizedActual = normalize(actualText);
+    const realValue = parseFloat(normalizedActual);
+
+    const stripStar = (text) => text.replace(/\s*[*★]\s*$/, '');
+    const candidates = [
+        "1.0", "1.5", "2.0", "2.5", "3.0", "3.5",
+        "4.0", "4.5", "5.0", "5.5", "6.0",
+        "4.0*", "4.5*", "5.0*", "5.5*", "6.0*"
+    ];
+
+    const centerTarget = 1;
+
+    function makeReelMarkup(targetText, repeats = 10) {
+        const sequence = [];
+        for (let i = 0; i < repeats; i++) {
+            sequence.push(...candidates);
+        }
+
+        const cleanTarget = actualText;
+        const fallback = stripStar(cleanTarget);
+
+        const chosen = candidates.includes(cleanTarget)
+            ? cleanTarget
+            : (candidates.includes(fallback) ? fallback : cleanTarget);
+
+        const insertIndex = sequence.length - candidates.length + centerTarget;
+        sequence[insertIndex] = chosen;
+
+        return {
+            items: sequence,
+            targetIndex: insertIndex
+        };
+    }
+
+    function reelItemClass(text) {
+        return /[*★]/.test(text) ? 'reel-item star' : 'reel-item';
+    }
+
+    const reelData = reels.map((reel, index) => {
+        const data = makeReelMarkup(actualText, 11 + index);
+        reel.innerHTML = data.items.map(item =>
+            `<div class="${reelItemClass(item)}">${item}</div>`
+        ).join('');
+        reel.style.transform = 'translateY(0px)';
+        return data;
+    });
+
+    let spinning = false;
+    let revealed = false;
+
+    function setBusy(isBusy) {
+        spinning = isBusy;
+        spinBtn.disabled = isBusy;
+        guessInput.disabled = isBusy;
+        lever.disabled = isBusy;
+    }
+
+    function animateReelStop(reelEl, targetIndex, duration, delay = 0) {
+        return new Promise(resolve => {
+            const offset = -(targetIndex * ITEM_HEIGHT);
+            reelEl.style.transition = `transform ${duration}ms cubic-bezier(.12,.78,.18,1) ${delay}ms`;
+            requestAnimationFrame(() => {
+                reelEl.style.transform = `translateY(${offset}px)`;
+            });
+            const total = duration + delay + 30;
+            setTimeout(resolve, total);
         });
-        close.addEventListener('click', () => dialog.close());
-        dialog.addEventListener('close', () => {
-            host.remove();
-            previousFocus?.focus();
-        }, {once:true});
-        document.body.append(host);
-        dialog.showModal();
-    },
+    }
+
+    async function startSpin() {
+        if (spinning || revealed) return;
+        if (!guessInput.reportValidity()) return;
+
+        setBusy(true);
+        resultBoard.classList.remove('show');
+        outcomeLabel.classList.remove('jackpot');
+        lever.classList.add('pulled');
+
+        setTimeout(() => lever.classList.remove('pulled'), 450);
+
+        // kleiner visueller Reset
+        reels.forEach((reel, i) => {
+            reel.style.transition = 'none';
+            reel.style.transform = `translateY(-${(8 + i) * ITEM_HEIGHT}px)`;
+        });
+
+        await new Promise(r => setTimeout(r, 60));
+
+        await Promise.all([
+            animateReelStop(reels[0], reelData[0].targetIndex, 1300, 0),
+            animateReelStop(reels[1], reelData[1].targetIndex, 1750, 90),
+            animateReelStop(reels[2], reelData[2].targetIndex, 2200, 180)
+        ]);
+
+        revealed = true;
+        reveal();
+
+        const guess = Number(guessInput.value);
+        const delta = Math.abs(guess - realValue);
+        const exact = delta < 0.001;
+
+        shadow.querySelector('.guess-out').textContent = guess.toFixed(2);
+        shadow.querySelector('.actual-out').textContent = actualText;
+        shadow.querySelector('.delta-out').textContent = delta.toFixed(2);
+
+        outcomeLabel.textContent = exact
+            ? 'JACKPOT — exakte Schätzung!'
+            : (delta <= 0.25 ? 'Knapp daneben!' : 'Die Wahrheit tut weh');
+        if (exact) outcomeLabel.classList.add('jackpot');
+
+        resultBoard.classList.add('show');
+        setBusy(false);
+        closeBtn.focus();
+    }
+
+    spinBtn.addEventListener('click', startSpin);
+    lever.addEventListener('click', startSpin);
+
+    closeBtn.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('close', () => {
+        host.remove();
+        previousFocus?.focus();
+    }, { once: true });
+
+    document.body.append(host);
+    dialog.showModal();
+},
 
     /**
      * Aktiviert den Darkmode auf der Webseite
