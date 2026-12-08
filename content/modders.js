@@ -272,49 +272,66 @@ const Modders = {
         host.className = 'revanced-guess-host';
         const shadow = host.attachShadow({mode: 'open'});
         shadow.innerHTML = `<style>
-            :host { position:fixed; inset:0; z-index:2147483647; font-family:system-ui,sans-serif; color:#faf5ff; }
-            dialog { color:inherit; background:#171026; border:1px solid #bda3ff; border-radius:28px; padding:32px; width:min(420px,calc(100vw - 80px)); max-height:85vh; overflow:auto; text-align:center; box-shadow:0 0 70px #8c55ff66; }
-            dialog::backdrop { background:#080512bf; backdrop-filter:blur(8px); }
-            .panel { position:relative; isolation:isolate; }
-            .panel::before { content:''; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse at 50% 30%,#9d64ff44,transparent 70%); pointer-events:none; }
-            .eyebrow { color:#cdb7ff; letter-spacing:.23em; font-size:11px; font-weight:800; }
-            h2 { font-size:30px; margin:12px 0; background:linear-gradient(110deg,#e0c6ff,#fff1b5,#e0c6ff); color:transparent; background-clip:text; }
-            .grade { font-size:64px; font-weight:850; margin:22px auto; padding:20px; border:1px solid #aa88ff; border-radius:20px; background:#100b20; color:#ffe4a0; font-variant-numeric:tabular-nums; text-shadow:0 0 25px #e7b96877; }
-            .shine { animation:reveal .65s ease-out both; }
-            @keyframes reveal { from { opacity:.1; transform:translateY(12px) scale(.96); } to { opacity:1; transform:none; } }
-            label { display:block; margin:12px 0; }
-            input { width:85px; padding:10px; border:1px solid #bda3ff; border-radius:10px; font:inherit; color:inherit; background:#100b20; text-align:center; }
-            button { border:0; border-radius:12px; padding:12px 18px; font:inherit; font-weight:700; cursor:pointer; }
-            .primary { background:linear-gradient(110deg,#c8aaff,#ffe4a0); color:#211433; width:100%; margin:10px 0; }
-            .close { background:transparent; color:#cdb7ff; }
-            .result { min-height:1.5em; color:#e5d9fa; }
-            @media(prefers-reduced-motion:reduce) { * { animation:none!important; } }
-        </style><dialog aria-labelledby="guess-title"><div class="panel">
-            <div class="eyebrow">✦ SCHULNETZ REVANCED ✦</div>
-            <h2 id="guess-title">THE GRADE REVEAL</h2>
-            <div class="grade" aria-live="polite">?.?</div>
-            <form><label>Deine Schätzung<br><input type="number" min="1" max="6" step="0.01" value="5.0" required></label>
-            <button class="primary" type="submit">✦ Note enthüllen</button></form>
-            <p class="result" aria-live="polite"></p>
+            :host { position:fixed; inset:0; z-index:2147483647; font:16px/1.5 system-ui,sans-serif; color:#f5f7ff; }
+            *, *::before, *::after { box-sizing:border-box; }
+            dialog { box-sizing:border-box; width:min(540px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:12px; border:1px solid #728597; border-radius:28px; background:#202933; color:inherit; overflow:auto; box-shadow:0 24px 100px #0009; }
+            dialog::backdrop { background:#070b14c9; backdrop-filter:blur(7px); }
+            .cabinet { padding:clamp(16px,4vw,32px); border:3px solid #bfa36a; border-radius:19px; background:linear-gradient(145deg,#374454,#151e28 65%); box-shadow:inset 0 0 0 5px #111922,inset 0 0 24px #0008; }
+            .lights { height:5px; border-radius:10px; background:linear-gradient(90deg,#55e3db,#c5f5ed,#55e3db); box-shadow:0 0 16px #55e3db88; }
+            header { margin:16px 0 24px; padding:12px; border:1px solid #637b87; border-radius:10px; background:#0e2028; text-align:center; }
+            .brand { font-size:11px; line-height:1.5; letter-spacing:.21em; color:#8ce6df; font-weight:800; }
+            h2 { margin:6px 0 0; font-size:clamp(20px,5vw,30px); line-height:1.25; letter-spacing:.045em; color:#ffdf9e; }
+            .display { border:2px solid #647580; border-radius:12px; background:#080f14; padding:14px; text-align:center; box-shadow:inset 0 4px 16px #000; }
+            .status { color:#8ce6df; font:700 11px/1.5 system-ui; letter-spacing:.16em; }
+            .grade { display:grid; place-items:center; min-height:120px; padding:12px 4px; font:800 clamp(36px,9vw,76px)/1.2 ui-monospace,monospace; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; color:#f6e6bd; text-shadow:0 0 18px #f6e6bd33; perspective:500px; }
+            .grade.flip { animation:flip-in .55s cubic-bezier(.2,.8,.2,1) both; }
+            @keyframes flip-in { from { transform:rotateX(-85deg); opacity:.2; } to { transform:rotateX(0); opacity:1; } }
+            form { margin:24px 0 0; }
+            label { display:block; text-align:center; font-weight:650; }
+            input { display:block; margin:8px auto 18px; width:120px; padding:10px; background:#101923; border:1px solid #8497a7; border-radius:8px; color:inherit; font:700 23px/1.4 ui-monospace,monospace; text-align:center; }
+            button { font:700 15px/1.5 system-ui; cursor:pointer; border-radius:9px; padding:12px; }
+            button:focus-visible,input:focus-visible { outline:3px solid #90eee2; outline-offset:3px; }
+            .primary { width:100%; color:#10272a; background:linear-gradient(#b2f5eb,#62c9bc); border:1px solid #a8e6dd; box-shadow:0 4px 0 #287b76; }
+            .primary:active { transform:translateY(3px); box-shadow:0 1px 0 #287b76; }
+            .result { margin:18px 0; display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center; }
+            .result[hidden], form[hidden] { display:none; }
+            .result div { background:#101923; border:1px solid #526373; border-radius:9px; padding:12px 6px; }
+            .result small { display:block; color:#b7c7d3; font-size:12px; }
+            .result strong { font-size:24px; line-height:1.5; }
+            .close { display:block; margin:18px auto 0; border:1px solid #697c89; color:#e0e8ed; background:#202b36; min-width:130px; }
+            .vents { margin:22px auto 0; width:55%; height:12px; border-radius:4px; background:repeating-linear-gradient(90deg,#0d151e 0 5px,transparent 5px 10px); }
+            @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+        </style><dialog aria-labelledby="guess-title"><main class="cabinet">
+            <div class="lights" aria-hidden="true"></div>
+            <header><div class="brand">SCHULNETZ · REVANCED</div><h2 id="guess-title">GRADE TERMINAL</h2></header>
+            <section class="display"><div class="status">NOTENANZEIGE</div><div class="grade" aria-live="polite">—.—</div></section>
+            <form><label>Deine Schätzung<input type="number" min="1" max="6" step="0.01" value="5.0" required></label>
+                <button class="primary" type="submit">Note anzeigen</button></form>
+            <section class="result" hidden aria-live="polite"><div><small>Schätzung</small><strong class="guess-value"></strong></div><div><small>Abweichung</small><strong class="difference"></strong></div></section>
             <button class="close" type="button">Schliessen</button>
-        </div></dialog>`;
+            <div class="vents" aria-hidden="true"></div>
+        </main></dialog>`;
         const dialog = shadow.querySelector('dialog');
         const form = shadow.querySelector('form');
         const input = shadow.querySelector('input');
         const grade = shadow.querySelector('.grade');
         const result = shadow.querySelector('.result');
+        const close = shadow.querySelector('.close');
         form.addEventListener('submit', event => {
             event.preventDefault();
-            if (!form.reportValidity()) return;
+            if (form.hidden || !form.reportValidity()) return;
             const guess = Number(input.value);
             const real = parseFloat(actual.replace(',', '.'));
             grade.textContent = actual;
-            grade.classList.add('shine');
-            result.textContent = 'Deine Schätzung: ' + guess + ' · Abweichung: ' + Math.abs(guess - real).toFixed(2);
+            grade.classList.add('flip');
+            shadow.querySelector('.guess-value').textContent = guess.toFixed(2);
+            shadow.querySelector('.difference').textContent = Math.abs(guess - real).toFixed(2);
             form.hidden = true;
+            result.hidden = false;
             reveal();
+            close.focus();
         });
-        shadow.querySelector('.close').addEventListener('click', () => dialog.close());
+        close.addEventListener('click', () => dialog.close());
         dialog.addEventListener('close', () => {
             host.remove();
             previousFocus?.focus();
