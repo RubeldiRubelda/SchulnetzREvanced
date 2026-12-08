@@ -288,7 +288,7 @@ openGradeGuess: function(actual, reveal) {
             }
 
             dialog {
-                width: min(760px, calc(100vw - 20px));
+                width: min(600px, calc(100vw - 20px));
                 max-height: calc(100dvh - 20px);
                 padding: 0;
                 border: none;
@@ -304,7 +304,7 @@ openGradeGuess: function(actual, reveal) {
             .machine {
                 position: relative;
                 margin: 10px auto;
-                padding: 28px 28px 24px;
+                padding: 14px 16px 16px;
                 border-radius: 28px;
                 background:
                     linear-gradient(180deg, #4c4f57 0%, #2c3138 24%, #1c2026 100%);
@@ -317,7 +317,7 @@ openGradeGuess: function(actual, reveal) {
 
             .top-cap {
                 width: 180px;
-                height: 46px;
+                height: 25px;
                 margin: 0 auto -8px;
                 border-radius: 999px 999px 0 0;
                 background: linear-gradient(180deg, #f6d761, #b37a12);
@@ -327,8 +327,8 @@ openGradeGuess: function(actual, reveal) {
             }
 
             .marquee {
-                margin: 0 auto 18px;
-                padding: 12px 18px 14px;
+                margin: 0 auto 10px;
+                padding: 7px 12px 9px;
                 border-radius: 18px;
                 background: linear-gradient(180deg, #ffcf47, #d98a14);
                 border: 4px solid #8c4300;
@@ -359,7 +359,7 @@ openGradeGuess: function(actual, reveal) {
             }
 
             .marquee-title {
-                font-size: clamp(28px, 5vw, 48px);
+                font-size: clamp(23px, 4vw, 34px);
                 line-height: 1.05;
                 font-weight: 1000;
                 letter-spacing: 0.05em;
@@ -376,7 +376,7 @@ openGradeGuess: function(actual, reveal) {
                 background: #0d1014;
                 border: 4px solid #626970;
                 border-radius: 16px;
-                padding: 18px 18px 20px;
+                padding: 10px 12px 12px;
                 box-shadow:
                     inset 0 0 0 2px #05070a,
                     inset 0 18px 30px rgba(255,255,255,0.02),
@@ -390,20 +390,20 @@ openGradeGuess: function(actual, reveal) {
                 letter-spacing: 0.2em;
                 font-size: 12px;
                 text-transform: uppercase;
-                margin-bottom: 14px;
+                margin-bottom: 8px;
             }
 
             .reels-wrap {
                 position: relative;
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
-                gap: 14px;
+                gap: 8px;
                 align-items: stretch;
             }
 
             .reel-window {
                 position: relative;
-                height: 240px;
+                height: 162px;
                 overflow: hidden;
                 border-radius: 12px;
                 background:
@@ -423,11 +423,11 @@ openGradeGuess: function(actual, reveal) {
             }
 
             .reel-item {
-                height: 80px;
+                height: 54px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 34px;
+                font-size: clamp(18px, 3vw, 27px);
                 font-weight: 1000;
                 color: #c62828;
                 text-shadow: 0 1px 0 #fff;
@@ -444,8 +444,8 @@ openGradeGuess: function(actual, reveal) {
                 position: absolute;
                 left: 8px;
                 right: 8px;
-                top: 80px;
-                height: 80px;
+                top: 54px;
+                height: 54px;
                 border-top: 3px solid #e53935;
                 border-bottom: 3px solid #e53935;
                 box-shadow: 0 0 12px rgba(229,57,53,0.35);
@@ -457,14 +457,14 @@ openGradeGuess: function(actual, reveal) {
                 grid-template-columns: 1fr auto;
                 gap: 18px;
                 align-items: end;
-                margin-top: 20px;
+                margin-top: 10px;
             }
 
             .guess-box {
                 background: linear-gradient(180deg, #1a1f27, #10151b);
                 border: 2px solid #616872;
                 border-radius: 14px;
-                padding: 16px;
+                padding: 10px;
                 box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
             }
 
@@ -508,7 +508,7 @@ openGradeGuess: function(actual, reveal) {
 
             .lever {
                 width: 22px;
-                height: 132px;
+                height: 80px;
                 position: relative;
                 cursor: pointer;
                 border: none;
@@ -521,7 +521,7 @@ openGradeGuess: function(actual, reveal) {
                 left: 9px;
                 top: 18px;
                 width: 5px;
-                height: 92px;
+                height: 50px;
                 border-radius: 999px;
                 background: linear-gradient(180deg, #d7d7d7, #7f7f7f);
                 transform-origin: top center;
@@ -555,7 +555,7 @@ openGradeGuess: function(actual, reveal) {
             }
 
             .action-row {
-                margin-top: 18px;
+                margin-top: 9px;
                 display: grid;
                 grid-template-columns: 1fr auto;
                 gap: 14px;
@@ -565,8 +565,8 @@ openGradeGuess: function(actual, reveal) {
             .spin-btn {
                 border: 0;
                 border-radius: 14px;
-                padding: 14px 18px;
-                font-size: 18px;
+                padding: 9px 14px;
+                font-size: 15px;
                 font-weight: 1000;
                 cursor: pointer;
                 color: #3d1200;
@@ -589,7 +589,7 @@ openGradeGuess: function(actual, reveal) {
             .close-btn {
                 border: 2px solid #6e7680;
                 border-radius: 14px;
-                padding: 13px 18px;
+                padding: 9px 13px;
                 background: linear-gradient(180deg, #303742, #1b2128);
                 color: #f0f3f7;
                 font-size: 16px;
@@ -612,9 +612,9 @@ openGradeGuess: function(actual, reveal) {
 
             .result-top {
                 text-align: center;
-                font-size: 22px;
+                font-size: 18px;
                 font-weight: 1000;
-                margin-bottom: 12px;
+                margin-bottom: 6px;
                 color: #ffe08c;
                 text-transform: uppercase;
                 letter-spacing: 0.05em;
@@ -645,7 +645,7 @@ openGradeGuess: function(actual, reveal) {
 
             .result-card strong {
                 display: block;
-                font-size: 24px;
+                font-size: 19px;
                 font-weight: 1000;
                 color: #fff4cf;
             }
@@ -656,7 +656,7 @@ openGradeGuess: function(actual, reveal) {
             }
 
             .footer-label {
-                margin-top: 16px;
+                margin-top: 7px;
                 text-align: center;
                 color: #b7bec9;
                 font-size: 12px;
@@ -676,17 +676,17 @@ openGradeGuess: function(actual, reveal) {
                 }
 
                 .reel-window {
-                    height: 210px;
+                    height: 144px;
                 }
 
                 .reel-item {
-                    height: 70px;
+                    height: 48px;
                     font-size: 28px;
                 }
 
                 .center-line {
-                    top: 70px;
-                    height: 70px;
+                    top: 48px;
+                    height: 48px;
                 }
 
                 .result-grid {
@@ -694,6 +694,25 @@ openGradeGuess: function(actual, reveal) {
                 }
             }
 
+
+            @media (max-height: 760px) {
+                .machine { padding: 10px 12px; }
+                .top-cap { display:none; }
+                .marquee { margin-bottom: 7px; padding: 5px 10px; }
+                .marquee-title { font-size: 24px; }
+                .screen-frame { padding: 8px; }
+                .reel-window { height: 126px; }
+                .reel-item { height: 42px; font-size: 20px; }
+                .center-line { top:42px; height:42px; }
+                .controls { margin-top:7px; }
+                .guess-box { padding:6px; }
+                .guess-box input { padding:5px; font-size:19px; margin-bottom:0; }
+                .lever { height:60px; }
+                .lever-stick { height:32px; }
+                .result-board { margin-top:7px; padding:8px; }
+                .result-card { padding:5px; }
+                .result-card strong { font-size:17px; }
+            }
             @media (prefers-reduced-motion: reduce) {
                 .lever-stick {
                     transition: none !important;
@@ -772,10 +791,11 @@ openGradeGuess: function(actual, reveal) {
     const guessInput = shadow.querySelector('#gradeGuessInput');
     const reels = Array.from(shadow.querySelectorAll('.reel'));
 
-    const ITEM_HEIGHT = window.innerWidth <= 640 ? 70 : 80;
+    const ITEM_HEIGHT = window.innerHeight <= 760 ? 42 : (window.innerWidth <= 640 ? 48 : 54);
 
     const normalize = (value) => value.trim().replace(',', '.');
-    const actualText = actual.trim();
+    const formatGrade = text => text.replace(/\d+(?:[.,]\d+)?/, value => String(Number(value.replace(',', '.'))));
+    const actualText = formatGrade(actual.trim());
     const normalizedActual = normalize(actualText);
     const realValue = parseFloat(normalizedActual);
 
@@ -835,7 +855,8 @@ openGradeGuess: function(actual, reveal) {
 
     function animateReelStop(reelEl, targetIndex, duration, delay = 0) {
         return new Promise(resolve => {
-            const offset = -(targetIndex * ITEM_HEIGHT);
+            // The display has three visible rows: center the destination in row 2.
+            const offset = -((targetIndex - 1) * ITEM_HEIGHT);
             reelEl.style.transition = `transform ${duration}ms cubic-bezier(.12,.78,.18,1) ${delay}ms`;
             requestAnimationFrame(() => {
                 reelEl.style.transform = `translateY(${offset}px)`;
@@ -877,9 +898,9 @@ openGradeGuess: function(actual, reveal) {
         const delta = Math.abs(guess - realValue);
         const exact = delta < 0.001;
 
-        shadow.querySelector('.guess-out').textContent = guess.toFixed(2);
+        shadow.querySelector('.guess-out').textContent = formatGrade(String(guess));
         shadow.querySelector('.actual-out').textContent = actualText;
-        shadow.querySelector('.delta-out').textContent = delta.toFixed(2);
+        shadow.querySelector('.delta-out').textContent = formatGrade(delta.toFixed(2));
 
         outcomeLabel.textContent = exact
             ? 'JACKPOT — exakte Schätzung!'
