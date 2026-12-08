@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Schulnetz REVANCED",
-    "version": "3.0.0.5",
+    "version": "4.0.0.0",
     "description": "Eine Erweiterung zur Verbesserung der Schulnetz-Erfahrung.",
     "permissions": [
         "storage",
@@ -10,7 +10,7 @@
     ],
     "browser_specific_settings": {
         "gecko": {
-            "id": "support@benjamink.me"
+            "id": "support@benjamink.ch"
         }
     },
     "background": {
